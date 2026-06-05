@@ -1,0 +1,58 @@
+site:
+    title: Mestská plaváreň Liptovský Hrádok
+
+nav:
+    brand: Plaváreň LH
+    home: Úvod
+    schedule: Rozpis dráh
+    news: Novinky
+    gallery: Galéria
+    price: Cenník
+    contact: Kontakt
+
+footer:
+    name: Mestská plaváreň Liptovský Hrádok
+
+home:
+    hero:
+        title: Mestská plaváreň
+        subtitle: Liptovský Hrádok · 6 plaveckých dráh
+    lanes:
+        title: Obsadenosť dráh
+        closed: Plaváreň je momentálne zatvorená a v najbližších dňoch nemá nastavené otváracie hodiny.
+        cta: Zobraziť celý rozpis dráh
+    tile:
+        now: Teraz
+        free_of: voľných z %total% dráh
+
+news:
+    title: Novinky
+    empty: Zatiaľ žiadne novinky.
+    read_more: Čítať viac
+    all: Všetky novinky
+    back: Späť na novinky
+
+schedule:
+    title: Rozpis dráh
+    total_lanes: Celkový počet dráh %n%
+    lane: Dráha %n%
+    pool_closed: Plaváreň je zatvorená
+    open_hours: Otvorené %from% – %to%
+    closed_day: Plaváreň je v tento deň zatvorená.
+    all_free: Všetky dráhy sú voľné počas celého dňa.
+    special: Mimoriadne
+
+hours:
+    open: Otvorené
+    closed: Zatvorené
+
+price:
+    title: Cenník
+    empty: Cenník bude čoskoro zverejnený.
+
+contact:
+    title: Kontakt
+    hours:
+        title: Otváracie hodiny
+        changes: Zmeny otváracích hodín
+        empty: Otváracie hodiny budú čoskoro doplnené.

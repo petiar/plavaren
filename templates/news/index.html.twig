@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'news.title'|trans }} – {{ 'site.title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-4" style="color: #1a4f72;">
+        <i class="bi bi-newspaper me-2"></i>{{ 'news.title'|trans }}
+    </h1>
+
+    {% if posts is empty %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-newspaper fs-1 d-block mb-3 opacity-50"></i>
+        <p>{{ 'news.empty'|trans }}</p>
+    </div>
+    {% else %}
+    <div class="row g-4">
+        {% for post in posts %}
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="news-card card h-100">
+                {% if post.image %}
+                <img src="{{ asset(post.image) }}" class="card-img-top" alt="{{ post.title }}" style="height:200px;object-fit:cover;">
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 140px;">
+                    <i class="bi bi-image text-muted fs-1"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <p class="text-muted small mb-1">{{ post.createdAt|format_date('long', locale=app.request.locale) }}</p>
+                    <h5 class="card-title fw-semibold">{{ post.title }}</h5>
+                    {% if post.content %}
+                    <p class="card-text text-muted small">
+                        {{ post.content|striptags|slice(0, 150) }}{% if post.content|length > 150 %}…{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{{ path('news_detail', {id: post.id}) }}" class="btn btn-sm btn-outline-primary">
+                        {{ 'news.read_more'|trans }} <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'contact.title'|trans }} – {{ 'site.title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-4" style="color: #1a4f72;">
+        <i class="bi bi-geo-alt-fill me-2"></i>{{ 'contact.title'|trans }}
+    </h1>
+
+    <div class="row g-4">
+        {# ── Kontaktné údaje ── #}
+        <div class="col-12 col-md-5">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">{{ 'footer.name'|trans }}</h2>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="bi bi-geo-alt me-2 text-secondary"></i>
+                            Ul. 1. mája, 033 01 Liptovský Hrádok
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-telephone me-2 text-secondary"></i>
+                            <a href="tel:+421000000000">+421 000 000 000</a>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-envelope me-2 text-secondary"></i>
+                            <a href="mailto:plavaren@liptovskyhradok.sk">plavaren@liptovskyhradok.sk</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {# ── Otváracie hodiny ── #}
+        <div class="col-12 col-md-7">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-semibold mb-3">
+                        <i class="bi bi-clock me-2 text-secondary"></i>{{ 'contact.hours.title'|trans }}
+                    </h2>
+
+                    {# ── Zmeny otváracích hodín ── #}
+                    {% if upcomingSpecial is not empty %}
+                    <div class="rounded-3 p-3 mb-4" style="background-color: #fff8e1; border: 1px solid #ffe082;">
+                        <h3 class="h6 fw-bold mb-2" style="color: #b45309;">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>{{ 'contact.hours.changes'|trans }}
+                        </h3>
+                        <table class="table table-sm mb-0" style="background: transparent;">
+                            <tbody>
+                                {% for s in upcomingSpecial %}
+                                <tr>
+                                    <td class="fw-semibold ps-0" style="width: 120px;">{{ s.date|format_date('long', locale=app.request.locale) }}</td>
+                                    <td>
+                                        {% if s.closed %}
+                                        <span class="fw-semibold text-danger">{{ 'hours.closed'|trans }}</span>
+                                        {% elseif s.openFrom and s.openTo %}
+                                        <span class="fw-semibold">{{ s.openFrom|date('H:i') }} – {{ s.openTo|date('H:i') }}</span>
+                                        {% else %}
+                                        <span class="text-muted">–</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-muted small">{{ s.reason ?? '' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+
+                    {# ── Štandardné hodiny ── #}
+                    {% if standardHours is empty %}
+                    <p class="text-muted">{{ 'contact.hours.empty'|trans }}</p>
+                    {% else %}
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            {% for day, hours in standardHours %}
+                            <tr>
+                                <td class="fw-medium ps-0" style="width: 110px;">{{ hours.dayName }}</td>
+                                <td>
+                                    {% if hours.closed %}
+                                    <span class="text-danger">{{ 'hours.closed'|trans }}</span>
+                                    {% elseif hours.openFrom and hours.openTo %}
+                                    {{ hours.openFrom|date('H:i') }} – {{ hours.openTo|date('H:i') }}
+                                    {% else %}
+                                    <span class="text-muted">–</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ hours.note ?? '' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# ── Mapa ── #}
+        <div class="col-12">
+            <div class="ratio ratio-16x9 rounded-3 overflow-hidden shadow-sm">
+                <iframe
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2629!2d19.7257!3d49.0342!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDnCsDAyJzAzLjEiTiAxOcKwNDMnMzIuNSJF!5e0!3m2!1ssk!2ssk!4v1"
+                    style="border:0;" allowfullscreen="" loading="lazy">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

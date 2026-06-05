@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'site.title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="hero">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold mb-2">
+            <i class="bi bi-droplet-fill me-2"></i>{{ 'home.hero.title'|trans }}
+        </h1>
+        <p class="lead opacity-90 mb-0">{{ 'home.hero.subtitle'|trans }}</p>
+    </div>
+</div>
+
+{# ── Lane availability tiles ── #}
+<div class="container py-4">
+    <h2 class="h5 fw-semibold mb-3 text-secondary">
+        <i class="bi bi-water me-2"></i>{{ 'home.lanes.title'|trans }}
+    </h2>
+
+    {% if tiles is empty %}
+    <div class="alert alert-secondary mb-5">
+        <i class="bi bi-moon-stars me-2"></i>
+        {{ 'home.lanes.closed'|trans }}
+    </div>
+    {% else %}
+    <div class="row g-3 mb-5">
+        {% for tile in tiles %}
+        <div class="col-12 col-md-4">
+            <div class="tile-card card h-100 text-center p-3 {{ tile.isNow ? 'border-2' : '' }}"
+                 style="{{ tile.isNow ? 'border-color: #1a4f72 !important;' : '' }}">
+                <div class="card-body">
+                    <p class="mb-1" style="font-size: .8rem;">
+                        {% if tile.isNow %}
+                        <span class="badge rounded-pill text-white mb-1" style="background:#1a4f72;">{{ 'home.tile.now'|trans }}</span><br>
+                        {% elseif tile.dayLabel %}
+                        <span class="text-muted">{{ tile.dayLabel }}</span><br>
+                        {% endif %}
+                        <span class="fw-semibold text-secondary">
+                            {{ tile.from|date('H:i') }} – {{ tile.to|date('H:i') }}
+                        </span>
+                    </p>
+
+                    <div class="tile-free-count {{ tile.free == 0 ? 'none' : '' }} my-2">
+                        {{ tile.free }}
+                    </div>
+                    <p class="text-muted small mb-3">
+                        {{ 'home.tile.free_of'|trans({'%free%': tile.free, '%total%': tile.total}) }}
+                    </p>
+
+                    <div class="lane-bar mx-auto" style="max-width: 200px;">
+                        {% set freeWidth = (tile.free / tile.total * 100)|round %}
+                        <div class="lane-bar-free" style="width: {{ freeWidth }}%;"></div>
+                        <div class="lane-bar-reserved" style="width: {{ 100 - freeWidth }}%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="text-center mb-5">
+        <a href="{{ path('schedule') }}" class="btn btn-primary px-4" style="background-color: #1a4f72; border-color: #1a4f72;">
+            <i class="bi bi-calendar3 me-2"></i>{{ 'home.lanes.cta'|trans }}
+        </a>
+    </div>
+
+    {# ── Latest news ── #}
+    {% if latestNews is not empty %}
+    <h2 class="h5 fw-semibold mb-3 text-secondary">
+        <i class="bi bi-newspaper me-2"></i>{{ 'nav.news'|trans }}
+    </h2>
+    <div class="row g-3">
+        {% for post in latestNews %}
+        <div class="col-12 col-md-4">
+            <div class="news-card card h-100">
+                {% if post.image %}
+                <img src="{{ asset(post.image) }}" class="card-img-top" alt="{{ post.title }}">
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 140px;">
+                    <i class="bi bi-image text-muted fs-1"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title fw-semibold">{{ post.title }}</h5>
+                    {% if post.content %}
+                    <p class="card-text text-muted small">{{ post.content|striptags|slice(0, 120) }}{% if post.content|length > 120 %}…{% endif %}</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent border-0 pt-0">
+                    <a href="{{ path('news_detail', {id: post.id}) }}" class="btn btn-sm btn-outline-primary">
+                        {{ 'news.read_more'|trans }}
+                    </a>
+                    <small class="text-muted float-end">{{ post.createdAt|format_date('long', locale=app.request.locale) }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ path('news_index') }}" class="btn btn-outline-secondary btn-sm">{{ 'news.all'|trans }}</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

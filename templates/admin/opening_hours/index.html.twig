@@ -1,0 +1,191 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Otváracie hodiny{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold mb-4">Otváracie hodiny</h1>
+
+{# ══ ŠTANDARDNÉ OTVÁRACIE HODINY ══════════════════════════════════════════ #}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h2 class="h6 fw-bold mb-0">
+            <i class="bi bi-calendar-week me-2 text-secondary"></i>Štandardné hodiny
+        </h2>
+        <p class="small text-muted mb-0 mt-1">Platia pre celý rok. Špeciálne dni ich prepisujú.</p>
+    </div>
+    <div class="card-body p-0">
+        <form method="post">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3" style="width: 120px;">Deň</th>
+                            <th style="width: 80px;">Zatvorené</th>
+                            <th style="width: 130px;">Otvorené od</th>
+                            <th style="width: 130px;">Otvorené do</th>
+                            <th>Poznámka</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day, hours in standardHours %}
+                        <tr class="hours-row" data-day="{{ day }}">
+                            <td class="ps-3 fw-semibold">{{ hours.dayName }}</td>
+                            <td class="text-center">
+                                <div class="form-check d-flex justify-content-center">
+                                    <input class="form-check-input closed-toggle"
+                                           type="checkbox"
+                                           name="standard[{{ day }}][closed]"
+                                           value="1"
+                                           {{ hours.closed ? 'checked' : '' }}>
+                                </div>
+                            </td>
+                            <td>
+                                <input type="time"
+                                       class="form-control form-control-sm time-input"
+                                       name="standard[{{ day }}][open_from]"
+                                       value="{{ hours.openFrom ? hours.openFrom|date('H:i') : '' }}"
+                                       {{ hours.closed ? 'disabled' : '' }}>
+                            </td>
+                            <td>
+                                <input type="time"
+                                       class="form-control form-control-sm time-input"
+                                       name="standard[{{ day }}][open_to]"
+                                       value="{{ hours.openTo ? hours.openTo|date('H:i') : '' }}"
+                                       {{ hours.closed ? 'disabled' : '' }}>
+                            </td>
+                            <td>
+                                <input type="text"
+                                       class="form-control form-control-sm"
+                                       name="standard[{{ day }}][note]"
+                                       value="{{ hours.note ?? '' }}"
+                                       placeholder="voliteľná poznámka"
+                                       {{ hours.closed ? 'disabled' : '' }}>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-3 border-top">
+                <button type="submit"
+                        class="btn text-white px-4" style="background-color: #1a4f72;">
+                    <i class="bi bi-check-lg me-1"></i>Uložiť štandardné hodiny
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{# ══ ŠPECIÁLNE DNI ════════════════════════════════════════════════════════ #}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex align-items-center">
+        <div>
+            <h2 class="h6 fw-bold mb-0">
+                <i class="bi bi-calendar-event me-2 text-secondary"></i>Špeciálne dni
+            </h2>
+            <p class="small text-muted mb-0 mt-1">Sviatky, sanitárne dni a pod. — prepíšu štandardné hodiny.</p>
+        </div>
+        <a href="{{ path('admin_hours_special_new') }}"
+           class="btn btn-sm text-white ms-auto" style="background-color: #1a4f72;">
+            <i class="bi bi-plus-lg me-1"></i>Pridať špeciálny deň
+        </a>
+    </div>
+
+    {% set allSpecial = upcomingSpecial|merge(pastSpecial) %}
+    {% if allSpecial is empty %}
+    <div class="card-body text-center text-muted py-4">
+        <i class="bi bi-calendar-x fs-2 opacity-50 d-block mb-2"></i>
+        Žiadne špeciálne dni.
+    </div>
+    {% else %}
+
+    {% if upcomingSpecial is not empty %}
+    <div class="px-3 pt-3 pb-1">
+        <span class="small fw-semibold text-uppercase text-secondary letter-spacing-1">Nadchádzajúce</span>
+    </div>
+    {{ _self.specialTable(upcomingSpecial) }}
+    {% endif %}
+
+    {% if pastSpecial is not empty %}
+    <div class="px-3 pt-3 pb-1">
+        <span class="small fw-semibold text-uppercase text-secondary">Minulé</span>
+    </div>
+    {{ _self.specialTable(pastSpecial) }}
+    {% endif %}
+
+    {% endif %}
+</div>
+
+{# ── Macro for special hours table ── #}
+{% macro specialTable(items) %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+            <tr>
+                <th class="ps-3">Dátum</th>
+                <th>Stav</th>
+                <th>Hodiny</th>
+                <th>Dôvod</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in items %}
+            <tr>
+                <td class="ps-3 fw-semibold">{{ s.date|format_date('long', locale='sk') }}</td>
+                <td>
+                    {% if s.closed %}
+                    <span class="badge bg-danger">Zatvorené</span>
+                    {% else %}
+                    <span class="badge bg-success">Otvorené</span>
+                    {% endif %}
+                </td>
+                <td class="text-muted small">
+                    {% if s.closed %}
+                        –
+                    {% elseif s.openFrom and s.openTo %}
+                        {{ s.openFrom|date('H:i') }} – {{ s.openTo|date('H:i') }}
+                    {% else %}
+                        –
+                    {% endif %}
+                </td>
+                <td class="text-muted small">{{ s.reason ?? '–' }}</td>
+                <td class="text-end pe-3">
+                    <a href="{{ path('admin_hours_special_edit', {id: s.id}) }}"
+                       class="btn btn-sm btn-outline-secondary me-1">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form method="post"
+                          action="{{ path('admin_hours_special_delete', {id: s.id}) }}"
+                          class="d-inline"
+                          onsubmit="return confirm('Vymazať špeciálny deň?');">
+                        <input type="hidden" name="_token"
+                               value="{{ csrf_token('delete-special-' ~ s.id) }}">
+                        <button class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endmacro %}
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.querySelectorAll('.closed-toggle').forEach(checkbox => {
+    checkbox.addEventListener('change', function () {
+        const row = this.closest('tr');
+        const inputs = row.querySelectorAll('.time-input, input[type="text"]');
+        inputs.forEach(input => {
+            input.disabled = this.checked;
+            if (this.checked) input.value = '';
+        });
+    });
+});
+</script>
+{% endblock %}

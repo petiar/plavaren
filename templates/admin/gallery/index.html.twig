@@ -1,0 +1,63 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Galéria{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0">Galéria</h1>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3 fw-semibold">Nahrať fotografie</div>
+    <div class="card-body">
+        <form method="post" action="{{ path('admin_gallery_upload') }}" enctype="multipart/form-data">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small fw-medium">Fotografie (možno vybrať viacero)</label>
+                    <input type="file" name="images[]" class="form-control" accept="image/*" multiple required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-medium">Popis (voliteľný)</label>
+                    <input type="text" name="caption" class="form-control" placeholder="Popis fotografie">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn w-100 text-white" style="background-color: #1a4f72;">
+                        <i class="bi bi-upload me-1"></i>Nahrať
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if images is empty %}
+<div class="text-center text-muted py-5">
+    <i class="bi bi-images fs-1 opacity-50 d-block mb-2"></i>
+    Galéria je prázdna.
+</div>
+{% else %}
+<div class="row g-3">
+    {% for image in images %}
+    <div class="col-6 col-md-3 col-lg-2">
+        <div class="card border-0 shadow-sm overflow-hidden h-100">
+            <img src="{{ asset(image.filename) }}" class="card-img-top"
+                 style="height: 120px; object-fit: cover;" alt="{{ image.caption ?? '' }}">
+            <div class="card-body p-2 text-center">
+                {% if image.caption %}
+                <p class="small text-muted mb-1 text-truncate">{{ image.caption }}</p>
+                {% endif %}
+                <form method="post"
+                      action="{{ path('admin_gallery_delete', {id: image.id}) }}"
+                      onsubmit="return confirm('Vymazať fotografiu?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete-gallery-' ~ image.id) }}">
+                    <button class="btn btn-sm btn-outline-danger w-100">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

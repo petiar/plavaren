@@ -1,0 +1,162 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="{{ path('admin_reservation_index') }}" class="btn btn-sm btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h1 class="h4 fw-bold mb-0">{{ title }}</h1>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 600px;">
+    <div class="card-body p-4">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+        <div class="row g-3">
+            <div class="col-12">
+                {{ form_row(form.date, {attr: {class: 'form-control'}}) }}
+            </div>
+            <div class="col-6">
+                {{ form_row(form.timeFrom, {attr: {class: 'form-control'}}) }}
+            </div>
+            <div class="col-6">
+                {{ form_row(form.timeTo, {attr: {class: 'form-control'}}) }}
+            </div>
+            <div class="col-12">
+                {{ form_row(form.laneCount, {attr: {class: 'form-control'}}) }}
+            </div>
+            <div class="col-12">
+                {{ form_label(form.institution, null, {label_attr: {class: 'form-label'}}) }}
+                <div class="d-flex gap-2 align-items-center">
+                    {{ form_widget(form.institution, {attr: {class: 'form-select', id: 'reservation_institution'}}) }}
+                    <button type="button" class="btn btn-outline-secondary text-nowrap"
+                            data-bs-toggle="modal" data-bs-target="#modalNewInstitution">
+                        <i class="bi bi-plus-lg"></i> Nová
+                    </button>
+                </div>
+                {{ form_errors(form.institution) }}
+            </div>
+            <div class="col-12">
+                {{ form_row(form.note, {attr: {class: 'form-control'}}) }}
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn text-white px-4" style="background-color: #1a4f72;">
+                <i class="bi bi-check-lg me-1"></i>Uložiť
+            </button>
+            <a href="{{ path('admin_reservation_index') }}" class="btn btn-outline-secondary">Zrušiť</a>
+        </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+
+{# ── Modál: nová inštitúcia ── #}
+<div class="modal fade" id="modalNewInstitution" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Pridať inštitúciu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalError" class="alert alert-danger d-none"></div>
+                <div class="mb-3">
+                    <label class="form-label fw-medium" for="inst_name">Názov <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="inst_name" placeholder="napr. ZŠ Liptovský Hrádok">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-medium" for="inst_color">Farba</label>
+                    <div class="d-flex align-items-center gap-2">
+                        <input type="color" class="form-control form-control-color" id="inst_color" value="#1a4f72" style="width: 56px;">
+                        <span class="text-muted small">Zobrazuje sa v rozvrhu dráh</span>
+                    </div>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label fw-medium" for="inst_description">Popis</label>
+                    <textarea class="form-control" id="inst_description" rows="2" placeholder="Nepovinné"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Zrušiť</button>
+                <button type="button" class="btn text-white" style="background-color: #1a4f72;" id="btnSaveInstitution">
+                    <i class="bi bi-check-lg me-1"></i>Uložiť
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+document.getElementById('btnSaveInstitution').addEventListener('click', async function () {
+    const btn = this;
+    const nameInput = document.getElementById('inst_name');
+    const colorInput = document.getElementById('inst_color');
+    const descInput = document.getElementById('inst_description');
+    const errorBox = document.getElementById('modalError');
+
+    errorBox.classList.add('d-none');
+    errorBox.textContent = '';
+
+    const name = nameInput.value.trim();
+    if (!name) {
+        errorBox.textContent = 'Názov je povinný.';
+        errorBox.classList.remove('d-none');
+        nameInput.focus();
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Ukladám...';
+
+    const body = new URLSearchParams({
+        name: name,
+        color: colorInput.value,
+        description: descInput.value,
+        _token: '{{ csrf_token('institution_quick_create') }}',
+    });
+
+    try {
+        const res = await fetch('{{ path('admin_institution_quick_create') }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: body.toString(),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            errorBox.textContent = data.error ?? 'Chyba pri ukladaní.';
+            errorBox.classList.remove('d-none');
+            return;
+        }
+
+        // Pridaj novú možnosť do select-u a vyber ju
+        const select = document.getElementById('reservation_institution');
+        const option = new Option(data.name, data.id, true, true);
+        select.appendChild(option);
+        select.value = data.id;
+
+        // Zatvor modál a resetuj formulár
+        bootstrap.Modal.getInstance(document.getElementById('modalNewInstitution')).hide();
+        nameInput.value = '';
+        colorInput.value = '#1a4f72';
+        descInput.value = '';
+
+    } catch (e) {
+        errorBox.textContent = 'Neočakávaná chyba. Skúste znova.';
+        errorBox.classList.remove('d-none');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="bi bi-check-lg me-1"></i>Uložiť';
+    }
+});
+
+// Reset chyby pri otvorení modálu
+document.getElementById('modalNewInstitution').addEventListener('show.bs.modal', function () {
+    document.getElementById('modalError').classList.add('d-none');
+});
+</script>
+{% endblock %}

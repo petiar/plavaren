@@ -1,0 +1,226 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'schedule.title'|trans }} – {{ 'site.title'|trans }}{% endblock %}
+
+{% block stylesheets %}
+<style>
+.gantt-wrap {
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.gantt {
+    display: grid;
+    grid-template-columns: 48px repeat({{ totalLanes }}, 1fr);
+    min-width: 360px;
+    position: relative;
+}
+
+.gantt-header-cell {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    text-align: center;
+    font-size: .78rem;
+    font-weight: 600;
+    color: #6c757d;
+    padding: .5rem .25rem;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+.gantt-header-cell.time-col {
+    border-right: 1px solid #dee2e6;
+}
+
+.gantt-time-col {
+    position: relative;
+    border-right: 1px solid #dee2e6;
+    background: #fafafa;
+}
+
+.gantt-lane-col {
+    position: relative;
+    border-right: 1px solid #f0f0f0;
+    background: #f9fffe;
+}
+.gantt-lane-col:last-child { border-right: none; }
+
+.hour-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: #e9ecef;
+    pointer-events: none;
+}
+.hour-label {
+    position: absolute;
+    left: 0; right: 0;
+    font-size: .68rem;
+    color: #adb5bd;
+    font-weight: 600;
+    text-align: center;
+    transform: translateY(-50%);
+    line-height: 1;
+}
+
+.gantt-block {
+    position: absolute;
+    left: 2px; right: 2px;
+    border-radius: 4px;
+    opacity: .9;
+    z-index: 2;
+}
+.gantt-block.multi-left  { left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.gantt-block.multi-right { right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.gantt-block.multi-mid   { left: 0; right: 0; border-radius: 0; }
+
+.gantt-block-inner {
+    padding: 3px 5px;
+    font-size: .7rem;
+    font-weight: 600;
+    color: #fff;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+    <h1 class="h4 fw-bold mb-1" style="color: #1a4f72;">
+        <i class="bi bi-calendar3 me-2"></i>{{ 'schedule.title'|trans }}
+    </h1>
+    <p class="text-muted small mb-4">{{ 'schedule.total_lanes'|trans({'%n%': totalLanes}) }}</p>
+
+    {# ── Day pills ── #}
+    <div class="date-pills mb-4">
+        {% for day in days %}
+        {% set dayStr = day|date('Y-m-d') %}
+        {% set isActive = dayStr == selectedDate|date('Y-m-d') %}
+        <a href="{{ path('schedule', {date: dayStr}) }}"
+           class="date-pill {{ isActive ? 'active' : '' }}">
+            <span class="day-name">{{ day|format_date(pattern='EEE', locale=app.request.locale)|capitalize }}</span>
+            {{ day|date('d.m.') }}
+        </a>
+        {% endfor %}
+    </div>
+
+    {# ── Opening hours banner ── #}
+    {% if openingHours.source != 'none' %}
+    <div class="alert d-flex align-items-center gap-2 mb-3 border-0 rounded-3 py-2
+        {% if openingHours.closed %}
+            {{ openingHours.source == 'special' ? 'alert-warning' : 'alert-secondary' }}
+        {% else %}
+            {{ openingHours.source == 'special' ? 'alert-warning' : 'alert-info' }}
+        {% endif %}"
+        style="{{ openingHours.source == 'standard' and not openingHours.closed ? 'background:#e8f4fb;color:#1a4f72;' : '' }}">
+        <i class="bi bi-{{ openingHours.closed ? 'lock-fill' : 'clock-fill' }} flex-shrink-0"></i>
+        <div>
+            {% if openingHours.closed %}
+                <strong>{{ 'schedule.pool_closed'|trans }}</strong>
+            {% elseif openingHours.openFrom and openingHours.openTo %}
+                <strong>{{ 'schedule.open_hours'|trans({'%from%': openingHours.openFrom|date('H:i'), '%to%': openingHours.openTo|date('H:i')}) }}</strong>
+            {% else %}
+                <strong>{{ 'hours.open'|trans }}</strong>
+            {% endif %}
+            {% if openingHours.note %}<span class="ms-2 opacity-75 small">– {{ openingHours.note }}</span>{% endif %}
+            {% if openingHours.source == 'special' %}<span class="ms-2 badge bg-warning text-dark small">{{ 'schedule.special'|trans }}</span>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {# ── Closed day ── #}
+    {% if openingHours.closed %}
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-lock fs-1 d-block mb-3 opacity-40"></i>
+        <p class="mb-0 fw-medium">{{ 'schedule.closed_day'|trans }}</p>
+        {% if openingHours.note %}<p class="small">{{ openingHours.note }}</p>{% endif %}
+    </div>
+
+    {% else %}
+
+    {# ── Gantt chart ── #}
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+        <span class="small text-secondary fw-semibold me-auto">{{ selectedDate|format_date('long', locale=app.request.locale) }}</span>
+        {% if gantt.items is not empty %}
+        {% set seen = [] %}
+        {% for item in gantt.items %}
+        {% if item.reservation.institution.id not in seen %}
+        {% set seen = seen|merge([item.reservation.institution.id]) %}
+        <span class="badge rounded-pill" style="background:{{ item.reservation.institution.color }}; font-size:.75rem;">
+            {{ item.reservation.institution.name }}
+        </span>
+        {% endif %}
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="gantt-wrap">
+        <div class="gantt">
+
+            {# Header #}
+            <div class="gantt-header-cell time-col"></div>
+            {% for lane in 1..totalLanes %}
+            <div class="gantt-header-cell">{{ 'schedule.lane'|trans({'%n%': lane}) }}</div>
+            {% endfor %}
+
+            {# Time axis #}
+            <div class="gantt-time-col" style="height:{{ gantt.totalHeight }}px;">
+                {% for marker in gantt.hourMarkers %}
+                <div class="hour-label" style="top:{{ marker.top }}px;">{{ marker.label }}</div>
+                {% endfor %}
+            </div>
+
+            {# Lane columns #}
+            {% for lane in 1..totalLanes %}
+            <div class="gantt-lane-col" style="height:{{ gantt.totalHeight }}px;">
+
+                {% for marker in gantt.hourMarkers %}
+                <div class="hour-line" style="top:{{ marker.top }}px;"></div>
+                {% endfor %}
+
+                {% for item in gantt.items %}
+                {% if lane >= item.laneStart and lane < item.laneStart + item.laneCount %}
+                {% set isFirst = (lane == item.laneStart) %}
+                {% set isLast  = (lane == item.laneStart + item.laneCount - 1) %}
+                <div class="gantt-block
+                    {% if item.laneCount > 1 %}
+                        {% if not isFirst and not isLast %}multi-mid
+                        {% elseif not isFirst %}multi-left
+                        {% elseif not isLast %}multi-right
+                        {% endif %}
+                    {% endif %}"
+                     style="top:{{ item.top }}px; height:{{ item.height }}px; background-color:{{ item.reservation.institution.color }};"
+                     title="{{ item.reservation.institution.name }}: {{ item.reservation.timeFrom|date('H:i') }} – {{ item.reservation.timeTo|date('H:i') }}">
+                    {% if isFirst %}
+                    <div class="gantt-block-inner">
+                        <span>{{ item.reservation.timeFrom|date('H:i') }}–{{ item.reservation.timeTo|date('H:i') }}</span>
+                        {% if item.height > 30 %}
+                        <span style="opacity:.85;">{{ item.reservation.institution.name }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% if gantt.items is empty %}
+    <p class="text-center text-muted mt-3 small">
+        <i class="bi bi-check-circle-fill text-success me-1"></i>
+        {{ 'schedule.all_free'|trans }}
+    </p>
+    {% endif %}
+
+    {% endif %}{# /not closed #}
+</div>
+{% endblock %}

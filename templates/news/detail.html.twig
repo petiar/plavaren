@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.title }} – {{ 'site.title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="max-width: 800px;">
+    <a href="{{ path('news_index') }}" class="btn btn-sm btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left me-1"></i>{{ 'news.back'|trans }}
+    </a>
+
+    {% if post.image %}
+    <img src="{{ asset(post.image) }}" class="img-fluid rounded-3 mb-4 w-100" style="max-height:400px;object-fit:cover;" alt="{{ post.title }}">
+    {% endif %}
+
+    <p class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ post.createdAt|format_date('long', locale=app.request.locale) }}</p>
+    <h1 class="h3 fw-bold mb-4" style="color: #1a4f72;">{{ post.title }}</h1>
+
+    <div class="post-content">
+        {{ post.content|nl2br }}
+    </div>
+</div>
+{% endblock %}

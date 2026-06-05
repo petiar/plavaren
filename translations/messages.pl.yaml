@@ -1,0 +1,58 @@
+site:
+    title: Miejska Pływalnia Liptovský Hrádok
+
+nav:
+    brand: Pływalnia LH
+    home: Strona główna
+    schedule: Harmonogram torów
+    news: Aktualności
+    gallery: Galeria
+    price: Cennik
+    contact: Kontakt
+
+footer:
+    name: Miejska Pływalnia Liptovský Hrádok
+
+home:
+    hero:
+        title: Miejska Pływalnia
+        subtitle: Liptovský Hrádok · 6 torów pływackich
+    lanes:
+        title: Zajętość torów
+        closed: Pływalnia jest obecnie zamknięta i nie ma ustawionych godzin otwarcia na najbliższe dni.
+        cta: Zobacz pełny harmonogram torów
+    tile:
+        now: Teraz
+        free_of: wolnych z %total% torów
+
+news:
+    title: Aktualności
+    empty: Brak aktualności.
+    read_more: Czytaj więcej
+    all: Wszystkie aktualności
+    back: Powrót do aktualności
+
+schedule:
+    title: Harmonogram torów
+    total_lanes: Łączna liczba torów %n%
+    lane: Tor %n%
+    pool_closed: Pływalnia jest zamknięta
+    open_hours: Otwarte %from% – %to%
+    closed_day: Pływalnia jest zamknięta w tym dniu.
+    all_free: Wszystkie tory są wolne przez cały dzień.
+    special: Wyjątkowe
+
+hours:
+    open: Otwarte
+    closed: Zamknięte
+
+price:
+    title: Cennik
+    empty: Cennik zostanie wkrótce opublikowany.
+
+contact:
+    title: Kontakt
+    hours:
+        title: Godziny otwarcia
+        changes: Zmiany godzin otwarcia
+        empty: Godziny otwarcia zostaną wkrótce uzupełnione.

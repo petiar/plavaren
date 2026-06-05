@@ -1,0 +1,58 @@
+site:
+    title: Municipal Swimming Pool Liptovský Hrádok
+
+nav:
+    brand: Swimming Pool LH
+    home: Home
+    schedule: Lane Schedule
+    news: News
+    gallery: Gallery
+    price: Price List
+    contact: Contact
+
+footer:
+    name: Municipal Swimming Pool Liptovský Hrádok
+
+home:
+    hero:
+        title: Municipal Swimming Pool
+        subtitle: Liptovský Hrádok · 6 swimming lanes
+    lanes:
+        title: Lane Availability
+        closed: The pool is currently closed and has no opening hours set for the coming days.
+        cta: View full lane schedule
+    tile:
+        now: Now
+        free_of: free of %total% lanes
+
+news:
+    title: News
+    empty: No news yet.
+    read_more: Read more
+    all: All news
+    back: Back to news
+
+schedule:
+    title: Lane Schedule
+    total_lanes: Total lanes %n%
+    lane: Lane %n%
+    pool_closed: Pool is closed
+    open_hours: Open %from% – %to%
+    closed_day: The pool is closed on this day.
+    all_free: All lanes are free for the entire day.
+    special: Special
+
+hours:
+    open: Open
+    closed: Closed
+
+price:
+    title: Price List
+    empty: Price list will be published soon.
+
+contact:
+    title: Contact
+    hours:
+        title: Opening Hours
+        changes: Changes to Opening Hours
+        empty: Opening hours will be added soon.

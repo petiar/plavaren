@@ -1,0 +1,68 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Prehľad{% endblock %}
+
+{% block content %}
+<h1 class="h4 fw-bold mb-4">Prehľad</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="display-6 fw-bold" style="color: #1a4f72;">{{ todayReservations|length }}</div>
+            <div class="small text-muted mt-1"><i class="bi bi-calendar-check me-1"></i>Rezervácie dnes</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+            <div class="display-6 fw-bold" style="color: #1a4f72;">{{ institutionCount }}</div>
+            <div class="small text-muted mt-1"><i class="bi bi-building me-1"></i>Inštitúcie</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex align-items-center justify-content-between py-3">
+        <span class="fw-semibold">Dnešné rezervácie</span>
+        <a href="{{ path('admin_reservation_new') }}" class="btn btn-sm text-white" style="background-color: #1a4f72;">
+            <i class="bi bi-plus-lg me-1"></i>Pridať
+        </a>
+    </div>
+    {% if todayReservations is empty %}
+    <div class="card-body text-center text-muted py-4">
+        <i class="bi bi-calendar-x fs-2 opacity-50 d-block mb-2"></i>
+        Dnes nie sú žiadne rezervácie.
+    </div>
+    {% else %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Čas</th>
+                    <th>Inštitúcia</th>
+                    <th>Dráhy</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in todayReservations %}
+                <tr>
+                    <td class="fw-medium">{{ r.timeFrom|date('H:i') }} – {{ r.timeTo|date('H:i') }}</td>
+                    <td>
+                        <span class="badge rounded-pill" style="background-color: {{ r.institution.color }};">
+                            {{ r.institution.name }}
+                        </span>
+                    </td>
+                    <td>{{ r.laneCount }} / 6</td>
+                    <td class="text-end">
+                        <a href="{{ path('admin_reservation_edit', {id: r.id}) }}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

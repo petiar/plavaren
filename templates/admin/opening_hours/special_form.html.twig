@@ -1,0 +1,69 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+    <a href="{{ path('admin_hours_index') }}" class="btn btn-sm btn-outline-secondary me-3">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <h1 class="h4 fw-bold mb-0">{{ title }}</h1>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 520px;">
+    <div class="card-body p-4">
+        {{ form_start(form) }}
+
+        <div class="mb-3">
+            {{ form_label(form.date, null, {label_attr: {class: 'form-label fw-medium'}}) }}
+            {{ form_widget(form.date, {attr: {class: 'form-control'}}) }}
+        </div>
+
+        <div class="mb-3">
+            <div class="form-check">
+                {{ form_widget(form.closed, {attr: {class: 'form-check-input', id: 'closed_toggle'}}) }}
+                {{ form_label(form.closed, null, {label_attr: {class: 'form-check-label fw-medium'}}) }}
+            </div>
+            <div class="form-text">Ak je zaškrtnuté, časy sa ignorujú.</div>
+        </div>
+
+        <div id="time-fields" class="{{ form.vars.data.closed ? 'd-none' : '' }}">
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    {{ form_label(form.openFrom, null, {label_attr: {class: 'form-label fw-medium'}}) }}
+                    {{ form_widget(form.openFrom, {attr: {class: 'form-control'}}) }}
+                </div>
+                <div class="col-6">
+                    {{ form_label(form.openTo, null, {label_attr: {class: 'form-label fw-medium'}}) }}
+                    {{ form_widget(form.openTo, {attr: {class: 'form-control'}}) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            {{ form_label(form.reason, null, {label_attr: {class: 'form-label fw-medium'}}) }}
+            {{ form_widget(form.reason, {attr: {class: 'form-control'}}) }}
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn text-white px-4" style="background-color: #1a4f72;">
+                <i class="bi bi-check-lg me-1"></i>Uložiť
+            </button>
+            <a href="{{ path('admin_hours_index') }}" class="btn btn-outline-secondary">Zrušiť</a>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const toggle = document.getElementById('closed_toggle');
+const timeFields = document.getElementById('time-fields');
+
+toggle.addEventListener('change', () => {
+    timeFields.classList.toggle('d-none', toggle.checked);
+});
+</script>
+{% endblock %}
